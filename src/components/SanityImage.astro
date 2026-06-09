@@ -1,0 +1,16 @@
+---
+import { urlFor } from '../lib/image'
+import type { SanityImage } from '../lib/queries'
+
+interface Props {
+  image: SanityImage
+  alt?: string
+  width?: number
+  class?: string
+}
+
+const { image, alt = '', width = 1200, class: className } = Astro.props
+const url = urlFor(image).width(width).auto('format').quality(85).url()
+---
+
+<img src={url} alt={alt} width={width} loading="lazy" class={className} />

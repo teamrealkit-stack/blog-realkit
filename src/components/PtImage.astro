@@ -1,0 +1,12 @@
+---
+import SanityImage from './SanityImage.astro'
+import type { SanityImage } from '../lib/queries'
+
+interface Props {
+  node: SanityImage
+}
+
+const { node } = Astro.props
+---
+
+<SanityImage image={node} alt={node.alt} width={960} class="pt-image" />

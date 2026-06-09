@@ -1,0 +1,110 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro'
+import PortableTextBody from '../components/PortableTextBody.astro'
+import { coverImageUrl } from '../lib/image'
+import { getAllPostSlugs, getPostBySlug } from '../lib/queries'
+
+export async function getStaticPaths() {
+  const slugs = await getAllPostSlugs()
+  return slugs.map((slug) => ({ params: { slug } }))
+}
+
+const { slug } = Astro.params
+const post = await getPostBySlug(slug!)
+
+if (!post) {
+  return Astro.redirect('/404')
+}
+
+const siteUrl = Astro.site?.href?.replace(/\/$/, '') ?? 'https://blog.realkit.ca'
+const pageTitle = post.seoTitle || post.title
+const pageDescription = post.seoDescription || post.excerpt || ''
+const canonical = `${siteUrl}/${post.slug}`
+const ogImage = coverImageUrl(post.coverImage, 1200)
+const publishedDate = new Date(post.publishedAt).toLocaleDateString('en-CA', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: pageDescription,
+  datePublished: post.publishedAt,
+  mainEntityOfPage: canonical,
+  image: ogImage ? [ogImage] : undefined,
+  publisher: {
+    '@type': 'Organization',
+    name: 'REALKIT',
+    url: 'https://realkit.ca',
+  },
+}
+---
+
+<BlogLayout
+  title={`${pageTitle} — REALKIT Blog`}
+  description={pageDescription}
+  canonical={canonical}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <article class="article">
+    <a href="/" class="back-link">← All posts</a>
+    <header class="article-header">
+      <time datetime={post.publishedAt}>{publishedDate}</time>
+      <h1>{post.title}</h1>
+      {post.excerpt && <p class="article-excerpt">{post.excerpt}</p>}
+    </header>
+
+    {ogImage && <img src={ogImage} alt="" class="cover-image" />}
+
+    {post.body && <PortableTextBody value={post.body} />}
+  </article>
+</BlogLayout>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .article-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .article-header time {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .article-excerpt {
+    margin: 1rem 0 0;
+    max-width: 42rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  .cover-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.9rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+  }
+
+  .article {
+    max-width: 720px;
+  }
+</style>

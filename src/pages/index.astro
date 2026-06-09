@@ -1,0 +1,163 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro'
+import { coverImageUrl } from '../lib/image'
+import { getPublishedPosts } from '../lib/queries'
+
+const posts = await getPublishedPosts()
+const siteUrl = Astro.site?.href ?? 'https://blog.realkit.ca'
+---
+
+<BlogLayout
+  title="REALKIT Blog — Private home sale insights for Ontario"
+  description="Guides, tips, and updates on buying and selling homes privately in Ontario."
+  canonical={siteUrl}
+>
+  <section class="hero">
+    <p class="eyebrow">Ontario real estate</p>
+    <h1>Insights for private home buyers & sellers</h1>
+    <p class="lede">
+      Practical advice on listing, showings, offers, and closing — from the REALKIT team.
+    </p>
+  </section>
+
+  {posts.length === 0 ? (
+    <div class="empty">
+      <p>No posts published yet. Create one in Sanity Studio and set a publish date.</p>
+    </div>
+  ) : (
+    <div class="post-grid">
+      {posts.map((post) => {
+        const imageUrl = coverImageUrl(post.coverImage, 900)
+        const date = new Date(post.publishedAt).toLocaleDateString('en-CA', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })
+        return (
+          <article class="post-card">
+            <a href={`/${post.slug}`} class="post-card-link">
+              {imageUrl ? (
+                <img src={imageUrl} alt="" class="post-card-image" loading="lazy" />
+              ) : (
+                <div class="post-card-placeholder" />
+              )}
+              <div class="post-card-body">
+                <time datetime={post.publishedAt}>{date}</time>
+                <h2>{post.title}</h2>
+                {post.excerpt && <p>{post.excerpt}</p>}
+                <span class="read-more">Read article →</span>
+              </div>
+            </a>
+          </article>
+        )
+      })}
+    </div>
+  )}
+</BlogLayout>
+
+<style>
+  .hero {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .lede {
+    margin: 1rem 0 0;
+    max-width: 42rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .empty {
+    padding: 2rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .post-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .post-card:hover {
+    box-shadow: 0 10px 30px rgba(1, 105, 111, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .post-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-card-link:hover {
+    text-decoration: none;
+  }
+
+  .post-card-image,
+  .post-card-placeholder {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    object-fit: cover;
+    background: var(--accent-soft);
+  }
+
+  .post-card-body {
+    padding: 1.25rem;
+  }
+
+  .post-card-body time {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .post-card-body h2 {
+    margin: 0.4rem 0 0.6rem;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .post-card-body p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .read-more {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>
